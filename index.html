@@ -4,160 +4,454 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SWAP: Test-Time Steerable Humanoid Whole-Body Collision Avoidance</title>
-  <meta name="description" content="Project page for SWAP, a steerable whole-body collision avoidance policy for humanoid robots. Paper, code, and videos coming soon.">
+  <meta name="description" content="SWAP lets a humanoid robot avoid obstacles with its whole body, and change how it avoids them at test time without retraining. Paper, video, and real Unitree G1 results.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SWAP: Test-Time Steerable Humanoid Whole-Body Collision Avoidance">
+  <meta property="og:description" content="A humanoid that avoids obstacles with its whole body, and can be steered at test time without retraining. Humanoids 2026.">
+  <meta property="og:url" content="https://iscoyizj.github.io/SWAP-steerable-humanoid-oa-website/">
+  <meta property="og:image" content="https://iscoyizj.github.io/SWAP-steerable-humanoid-oa-website/media/swap_poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C2126'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-weight='700' font-size='20' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --steel: #F1F4F7;   /* title box in the paper template */
-      --iron: #6D6E71;    /* box frame and dashed rules */
-      --ink: #1F2428;
-      --primal: #660000;  /* labels, as in the paper's colored bold */
+      --white: #FFFFFF;
+      --steel: #EEF1F4;   /* the paper's title box */
+      --line: #D3DAE0;
+      --ink: #1C2126;
+      --slate: #56616B;
       --teal: #006666;    /* links, as in the paper */
-      --paper: #FFFFFF;
+      --green: #1E7F43;   /* SWAP in every table, as in the paper's plots */
+
+      --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      --serif: "Source Serif 4", Charter, "Bitstream Charter", Georgia, serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --wrap: 72rem;
+      --text: 40rem;
+      --overlap: clamp(4rem, 15vw, 11rem);
     }
 
     * { box-sizing: border-box; }
 
     html {
-      font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+      font-family: var(--serif);
       font-size: 18px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: var(--ink);
-      background: var(--paper);
+      background: var(--white);
       -webkit-text-size-adjust: 100%;
     }
 
-    body {
-      margin: 0;
-      padding: 3.5rem 1.25rem 4rem;
-    }
+    body { margin: 0; }
 
-    main {
-      max-width: 46rem;
-      margin: 0 auto;
-    }
+    a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 
-    .titlebox {
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
+
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ---------- masthead ---------- */
+
+    .masthead {
       background: var(--steel);
-      border-radius: 8px;
-      padding: 2.25rem 2.5rem 1.75rem;
+      padding: 4.5rem 0 calc(var(--overlap) + 3rem);
     }
 
-    h1 {
-      margin: 0 0 1.4rem;
-      font-size: clamp(1.7rem, 4.2vw, 2.45rem);
+    h1 { margin: 0; font-family: var(--sans); color: var(--ink); }
+
+    .mark {
+      display: block;
+      font-weight: 800;
+      font-stretch: 125%;
+      font-size: clamp(5.5rem, 19vw, 12.5rem);
+      line-height: 0.78;
+      letter-spacing: -0.035em;
+      margin-left: -0.05em;
+    }
+
+    .title {
+      display: block;
+      max-width: 24em;
+      margin-top: 1.5rem;
+      font-weight: 600;
+      font-stretch: 100%;
+      font-size: clamp(1.4rem, 3.2vw, 2.1rem);
       line-height: 1.18;
-      font-weight: 700;
-      letter-spacing: -0.005em;
+      letter-spacing: -0.01em;
     }
 
     .authors {
-      margin: 0;
-      font-size: 1.12rem;
-      line-height: 1.6;
+      max-width: 46rem;
+      margin: 2.25rem 0 0;
+      font-size: 1.0625rem;
+      line-height: 1.65;
     }
 
     .authors span { white-space: nowrap; }
 
-    sup {
-      font-size: 0.68em;
-      line-height: 0;
+    sup { font-size: 0.68em; line-height: 0; }
+
+    .affil {
+      margin: 0.6rem 0 0;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--slate);
     }
 
-    .rule {
-      width: 38%;
-      max-width: 15rem;
-      height: 0;
-      margin: 0.7rem 0 0.55rem;
-      border: 0;
-      border-top: 1.2px solid var(--ink);
+    .affil span { white-space: nowrap; }
+    .affil span + span { margin-left: 1.4em; }
+
+    .venue {
+      margin: 1.25rem 0 0;
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
     }
 
-    .affiliations {
-      margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.5;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+      margin-top: 1.75rem;
     }
 
-    .affiliations span + span { margin-left: 1.25em; }
-
-    .note {
-      margin: 0.25rem 0 0;
-      font-size: 0.86rem;
-    }
-
-    .dashed {
-      height: 0;
-      margin: 1.6rem -2.5rem;
-      border: 0;
-      border-top: 1px dashed var(--iron);
-    }
-
-    /* The empty teaser frame from the paper template, kept until the videos are ready */
-    .teaser {
-      aspect-ratio: 5 / 2;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-      border: 1.5px dashed var(--iron);
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 1.15rem;
+      border: 1.5px solid var(--ink);
       border-radius: 4px;
-      background: var(--paper);
-      text-align: center;
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+      background: transparent;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .teaser p {
-      max-width: 26rem;
-      margin: 0;
-      color: var(--iron);
+    .btn:hover { background: var(--white); }
+    .btn.primary { color: var(--white); background: var(--ink); }
+    .btn.primary:hover { background: #333B42; }
+
+    .btn.soon {
+      border-style: dashed;
+      border-color: var(--slate);
+      color: var(--slate);
+      cursor: default;
+    }
+
+    .btn.soon:hover { background: transparent; }
+
+    /* ---------- the film, pulled up into the masthead ---------- */
+
+    .film { margin-top: calc(-1 * var(--overlap)); }
+
+    .film video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 854 / 480;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .film figcaption { margin-top: 0.7rem; }
+
+    /* ---------- sections ---------- */
+
+    main section { padding-top: 6rem; }
+
+    h2 {
+      max-width: var(--text);
+      margin: 0 0 1.1rem;
+      font-family: var(--sans);
+      font-size: clamp(1.6rem, 3.4vw, 2.1rem);
+      font-weight: 700;
+      font-stretch: 112%;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .prose { max-width: var(--text); }
+    .prose p { margin: 0 0 1rem; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    figure { margin: 0; }
+
+    figcaption, .caption {
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--slate);
+    }
+
+    figcaption { margin-top: 0.5rem; }
+
+    /* rows of clips at one shared height: each item grows by its aspect ratio */
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .row + .row { margin-top: 1.25rem; }
+
+    /* tall or single clips would fill the full width; cap them near the height of the other rows */
+    .row.solo { max-width: 52rem; }
+
+    .row figure { flex: var(--ar) 1 0; min-width: 0; }
+
+    .row video,
+    .row img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--ar);
+      border-radius: 4px;
+      background: #1C2126;
+    }
+
+    video.clip { cursor: pointer; }
+
+    /* ---------- steering ---------- */
+
+    .steer {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(15rem, 1fr);
+      gap: 1.5rem 2rem;
+      align-items: start;
+      margin-top: 2.25rem;
+    }
+
+    .steer-stage {
+      position: relative;
+      aspect-ratio: 696 / 516;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #1C2126;
+    }
+
+    .steer-stage video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .steer-stage video.is-on { opacity: 1; pointer-events: auto; }
+
+    .steer fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+    .steer legend {
+      padding: 0;
+      margin-bottom: 0.75rem;
+      font-family: var(--sans);
       font-size: 1rem;
-      line-height: 1.5;
+      font-weight: 600;
     }
 
-    .status {
-      margin: 0;
+    .modes { display: grid; gap: 0.5rem; }
+
+    .modes input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .modes label {
+      display: block;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .modes label:hover { border-color: var(--ink); }
+
+    .modes input:checked + label {
+      color: var(--white);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .modes input:focus-visible + label { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+    .steer-note {
+      min-height: 4.8em;
+      margin: 1.1rem 0 0;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .steer .caption { margin: 0.75rem 0 0; }
+
+    /* ---------- tables ---------- */
+
+    .table-wrap { margin-top: 2.25rem; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      max-width: 50rem;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      caption-side: top;
+    }
+
+    th, td {
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: baseline;
+    }
+
+    th:first-child, td:first-child { padding-left: 0; text-align: left; }
+
+    thead th {
+      font-weight: 600;
+      color: var(--slate);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    thead th.ours, td.ours { color: var(--green); font-weight: 700; }
+
+    tbody th { font-weight: 400; }
+
+    tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
+
+    .sd { margin-left: 0.25em; font-size: 0.75em; font-weight: 400; color: var(--slate); }
+
+    .table-note { max-width: var(--text); margin: 0.85rem 0 0; }
+
+    table.compact { max-width: 26rem; }
+
+    /* ---------- method ---------- */
+
+    .method-fig { margin-top: 2.25rem; }
+
+    .method-fig .scroll {
+      overflow-x: auto;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--white);
+    }
+
+    .method-fig img { display: block; width: 100%; min-width: 46rem; height: auto; }
+
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+      margin: 2rem 0 0;
       padding: 0;
       list-style: none;
-      font-size: 0.95rem;
+      counter-reset: stage;
     }
 
-    .status li + li { margin-top: 0.15rem; }
+    .stages li { counter-increment: stage; font-size: 1rem; line-height: 1.55; }
 
-    .status b { color: var(--primal); }
-
-    .summary {
-      margin: 2.25rem 0 0;
-      padding: 0 0.25rem;
-      max-width: 40rem;
-      font-size: 1.05rem;
-      line-height: 1.65;
+    .stages h3 {
+      margin: 0 0 0.4rem;
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.3;
     }
 
-    a {
-      color: var(--teal);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.15em;
+    .stages h3::before {
+      content: "Stage " counter(stage) ". ";
+      color: var(--slate);
+      font-weight: 600;
     }
 
-    a:focus-visible {
-      outline: 2px solid var(--teal);
-      outline-offset: 2px;
-      border-radius: 2px;
+    .stages p { margin: 0; }
+
+    /* ---------- citation ---------- */
+
+    .cite { max-width: 50rem; margin-top: 1.5rem; }
+
+    .cite pre {
+      margin: 0;
+      padding: 1.25rem;
+      overflow-x: auto;
+      border-radius: 6px;
+      background: var(--steel);
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
     }
 
-    @media (max-width: 600px) {
-      html { font-size: 16.5px; }
-      body { padding: 1.25rem 0.75rem 3rem; }
-      .titlebox { padding: 1.6rem 1.25rem 1.4rem; }
-      .dashed { margin: 1.3rem -1.25rem; }
-      .teaser { aspect-ratio: 4 / 3; }
-      .affiliations span { display: block; }
-      .affiliations span + span { margin-left: 0; }
+    .cite .btn { margin-top: 0.75rem; }
+
+    footer {
+      margin-top: 6rem;
+      padding: 2rem 0 3rem;
+      border-top: 1px solid var(--line);
+    }
+
+    footer p { margin: 0; }
+
+    /* ---------- small screens ---------- */
+
+    @media (max-width: 860px) {
+      .steer { grid-template-columns: minmax(0, 1fr); }
+      .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .modes label { padding: 0.75rem 0.5rem; font-size: 0.9375rem; text-align: center; }
+      .steer-note { min-height: 0; }
+      .stages { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      html { font-size: 17px; }
+      .wrap { padding: 0 1rem; }
+      .masthead { padding-top: 2.5rem; }
+      .affil span { display: block; }
+      .affil span + span { margin-left: 0; }
+      .row { flex-direction: column; }
+      .row.real4 { flex-direction: row; flex-wrap: wrap; }
+      .row.real4 figure { min-width: 40%; }
+      main section { padding-top: 4.5rem; }
+      table { font-size: 0.875rem; }
+      th, td { padding: 0.5rem 0.4rem; }
+      .sd { display: block; margin-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .steer-stage video { transition: none; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <section class="titlebox" aria-labelledby="title">
-      <h1 id="title">SWAP: Test-Time Steerable Humanoid Whole-Body Collision Avoidance</h1>
+  <header class="masthead">
+    <div class="wrap">
+      <h1>
+        <span class="mark">SWAP</span>
+        <span class="title">Test-Time Steerable Humanoid Whole-Body Collision Avoidance</span>
+      </h1>
 
       <p class="authors">
         <span>Zeji Yi<sup>1,2*</sup>,</span>
@@ -169,33 +463,348 @@
         <span>Karen Liu<sup>2</sup>,</span>
         <span>Guanya Shi<sup>1,2</sup></span>
       </p>
-      <hr class="rule">
-      <p class="affiliations">
+      <p class="affil">
         <span><sup>1</sup>Carnegie Mellon University</span>
         <span><sup>2</sup>Amazon FAR</span>
+        <span><sup>*</sup>Work done at Amazon FAR</span>
       </p>
-      <p class="note"><sup>*</sup>Work done at Amazon FAR</p>
+      <p class="venue">IEEE-RAS International Conference on Humanoid Robots (Humanoids 2026)</p>
 
-      <hr class="dashed">
+      <nav class="actions" aria-label="Paper and code">
+        <a class="btn primary" href="https://arxiv.org/abs/2610.25711">Paper on arXiv</a>
+        <a class="btn" href="https://arxiv.org/pdf/2610.25711">PDF</a>
+        <span class="btn soon" aria-disabled="true">Code coming soon</span>
+        <a class="btn" href="#citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
 
-      <div class="teaser" role="img" aria-label="Video placeholder">
-        <p>Videos of the Unitree G1 ducking, sidestepping, and twisting past obstacles will appear here.</p>
-      </div>
+  <main>
+    <div class="wrap">
+      <figure class="film" id="video">
+        <video controls playsinline preload="metadata" poster="media/swap_poster.jpg" width="854" height="480"
+               aria-label="SWAP video: a Unitree G1 avoids static and moving obstacles with its whole body, with diagrams of the method">
+          <source src="media/swap_video.mp4" type="video/mp4">
+          <a href="media/swap_video.mp4">Download the video (MP4, 19 MB)</a>.
+        </video>
+        <figcaption>Video, 1 min 48 s, with music. <a href="media/swap_video.mp4" download>Download MP4 (19 MB)</a></figcaption>
+      </figure>
 
-      <hr class="dashed">
+      <section id="modes" aria-labelledby="modes-h">
+        <h2 id="modes-h">The same obstacles, more than one safe way past</h2>
+        <div class="prose">
+          <p>
+            These two runs face the same pair of pillars. In one, the robot walks straight through with its arms in.
+            In the other, it lifts its hands over the pillar. Both are safe. A single deterministic policy has to commit
+            to one of them, and a user may want either one, or a slower pass, or a different heading.
+          </p>
+          <p>
+            SWAP keeps all of these options. A diffusion policy reads the LiDAR and proposes many collision-aware
+            whole-body motions. An RL controller tracks the chosen motion and keeps the robot balanced. At test time, a
+            simple objective decides which motion to run, with no retraining.
+          </p>
+        </div>
+        <div class="row">
+          <figure style="--ar: 1.234">
+            <video class="clip" muted loop playsinline preload="none" poster="media/walk_straight.jpg" width="696" height="564"
+                   src="media/walk_straight.mp4" aria-label="The G1 walks straight between two pillars with its arms in"></video>
+            <figcaption>Walk straight, arms in</figcaption>
+          </figure>
+          <figure style="--ar: 1.218">
+            <video class="clip" muted loop playsinline preload="none" poster="media/lift_hands.jpg" width="692" height="568"
+                   src="media/lift_hands.mp4" aria-label="The G1 lifts its hands over a pillar as it passes"></video>
+            <figcaption>Lift the hands over the pillar</figcaption>
+          </figure>
+        </div>
+      </section>
 
-      <ul class="status">
-        <li><b>Paper:</b> coming soon</li>
-        <li><b>Code:</b> coming soon</li>
-        <li><b>Videos:</b> coming soon</li>
-      </ul>
-    </section>
+      <section id="steer" aria-labelledby="steer-h">
+        <h2 id="steer-h">Steer it at test time</h2>
+        <div class="prose">
+          <p>
+            At every step, the diffusion policy samples 32 candidate command chunks. A plug-in objective scores each
+            candidate, and the robot runs the best one. Every candidate comes from the collision-aware policy, so
+            steering changes the avoidance strategy while the robot keeps clear of the obstacles.
+          </p>
+        </div>
 
-    <p class="summary">
-      SWAP is a hierarchical policy that lets a humanoid robot avoid obstacles with its whole body.
-      A diffusion planner proposes many collision-aware motions, a reinforcement learning controller keeps the robot balanced,
-      and simple scoring functions choose among the proposals at test time, so the robot can change its goal without retraining.
-    </p>
+        <div class="steer" data-steer>
+          <div class="steer-stage" data-group>
+            <video class="clip" data-mode="hold" muted loop playsinline preload="none" poster="media/steer_hold.jpg"
+                   src="media/steer_hold.mp4" aria-label="Steered to hold both arms: the G1 sidesteps past the pillars"></video>
+            <video class="clip is-on" data-mode="nominal" muted loop playsinline preload="none" poster="media/steer_nom.jpg"
+                   src="media/steer_nom.mp4" aria-label="No steering: the G1 passes the pillars"></video>
+            <video class="clip" data-mode="left" muted loop playsinline preload="none" poster="media/steer_left.jpg"
+                   src="media/steer_left.mp4" aria-label="Steered to turn left: the G1 changes its upper body and posture as it passes"></video>
+          </div>
+
+          <div>
+            <fieldset>
+              <legend>Objective</legend>
+              <div class="modes">
+                <input type="radio" name="mode" id="mode-hold" value="hold">
+                <label for="mode-hold">Hold both arms</label>
+                <input type="radio" name="mode" id="mode-nominal" value="nominal" checked>
+                <label for="mode-nominal">No steering</label>
+                <input type="radio" name="mode" id="mode-left" value="left">
+                <label for="mode-left">Turn left</label>
+              </div>
+            </fieldset>
+            <p class="steer-note" aria-live="polite" data-note>No steering. The robot runs the policy's own proposals.</p>
+            <p class="caption">Real Unitree G1, same obstacles. The three runs start together, so you can switch at any moment and compare.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Gain on the targeted objective over no steering, in simulation</caption>
+            <thead>
+              <tr><th scope="col">Objective</th><th scope="col" class="ours">Static obstacles</th><th scope="col" class="ours">Moving obstacles</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Base speed</th><td class="ours">+29%</td><td class="ours">+44%</td></tr>
+              <tr><th scope="row">Turning direction</th><td class="ours">+30%</td><td class="ours">+44%</td></tr>
+              <tr><th scope="row">Base goal reaching</th><td class="ours">+31%</td><td class="ours">+41%</td></tr>
+              <tr><th scope="row">Base height</th><td class="ours">+29%</td><td class="ours">+36%</td></tr>
+              <tr><th scope="row">Left arm lifting</th><td class="ours">+31%</td><td class="ours">+35%</td></tr>
+              <tr><th scope="row">Right arm lifting</th><td class="ours">+30%</td><td class="ours">+34%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption table-note">
+          Monte Carlo steering with 32 samples improves the targeted objective by 34% on average. Gradient guidance on the
+          same objectives improves only base height and goal reaching, and lowers the other four.
+        </p>
+      </section>
+
+      <section id="real" aria-labelledby="real-h">
+        <h2 id="real-h">On a real Unitree G1</h2>
+        <div class="prose">
+          <p>
+            In static scenes, the robot sees the obstacles with LiDAR and gets its own position from motion capture. In
+            scenes with moving obstacles, motion capture tracks both the robot and the moving object.
+          </p>
+        </div>
+
+        <div class="row real4">
+          <figure style="--ar: 1.07">
+            <video class="clip" muted loop playsinline preload="none" poster="media/real_static.jpg" width="612" height="572"
+                   src="media/real_static.mp4" aria-label="The G1 moves sideways between two block towers"></video>
+            <figcaption>Walk sideways between towers</figcaption>
+          </figure>
+          <figure style="--ar: 1.07">
+            <video class="clip" muted loop playsinline preload="none" poster="media/clutter_b.jpg" width="612" height="572"
+                   src="media/clutter_b.mp4" aria-label="The G1 crouches under a horizontal bar"></video>
+            <figcaption>Duck under a bar</figcaption>
+          </figure>
+          <figure style="--ar: 0.832">
+            <video class="clip" muted loop playsinline preload="none" poster="media/real_dyn1.jpg" width="476" height="572"
+                   src="media/real_dyn1.mp4" aria-label="A broom is pushed toward the G1 and the robot avoids it"></video>
+            <figcaption>A broom pushed toward the robot</figcaption>
+          </figure>
+          <figure style="--ar: 0.769">
+            <video class="clip" muted loop playsinline preload="none" poster="media/real_dyn2.jpg" width="440" height="572"
+                   src="media/real_dyn2.mp4" aria-label="A ball swings past the G1 and the robot avoids it"></video>
+            <figcaption>A swinging ball</figcaption>
+          </figure>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compact">
+            <caption>Successes on the real robot, 5 trials per task</caption>
+            <thead>
+              <tr><th scope="col">Task</th><th scope="col" class="ours">SWAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Walk sideways</th><td class="ours">4/5</td></tr>
+              <tr><th scope="row">Ducking</th><td class="ours">3/5</td></tr>
+              <tr><th scope="row">Lift hand to pass</th><td class="ours">4/5</td></tr>
+              <tr><th scope="row">Fast moving obstacle</th><td class="ours">3/5</td></tr>
+              <tr><th scope="row">Slow moving obstacle</th><td class="ours">4/5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="method" aria-labelledby="method-h">
+        <h2 id="method-h">How it works</h2>
+
+        <figure class="method-fig">
+          <div class="scroll">
+            <a href="media/method.webp"><img src="media/method.webp" width="2574" height="546" loading="lazy"
+                 alt="Method diagram in three stages. Stage 1: a low-level RL policy learns to track base velocity and upper-body joint commands in a simulator. Stage 2: the frozen policy runs in a rollout environment; LiDAR goes through a perception encoder, and the perception embedding, proprioception, and collision reward form the dataset used to train a high-level diffusion policy over commands. Stage 3: a plug-and-play objective function steers the diffusion policy, and the frozen low-level policy executes its command chunks on the robot."></a>
+          </div>
+          <figcaption>Training and deployment. Snowflakes mark frozen modules. Open the image for full size.</figcaption>
+        </figure>
+
+        <ol class="stages">
+          <li>
+            <h3>Train a whole-body tracker</h3>
+            <p>A PPO policy learns to follow base velocity and upper-body joint commands in simulation, from proprioception alone. It is then frozen.</p>
+          </li>
+          <li>
+            <h3>Label rollouts in hindsight</h3>
+            <p>
+              The frozen tracker runs random commands. Obstacles go only where the executed motion did not sweep, so every
+              motion is collision-free by construction, and the LiDAR is re-rendered for each new scene. 2,356 rollouts give
+              78,900 training pairs, with no teleoperation.
+            </p>
+          </li>
+          <li>
+            <h3>Learn and steer the planner</h3>
+            <p>
+              A diffusion transformer learns to propose 5-step command chunks from a LiDAR embedding and proprioception.
+              At deployment it samples 32 chunks, and an objective picks one.
+            </p>
+          </li>
+        </ol>
+
+        <div class="row solo">
+          <figure style="--ar: 1.788">
+            <video class="clip" muted loop playsinline preload="none" poster="media/sim_grid_2x2.jpg" width="1416" height="792"
+                   src="media/sim_grid_2x2.mp4" aria-label="Four simulated rollouts next to a wall of cubes; cubes inside the robot's swept space turn green"></video>
+            <figcaption>Hindsight labeling. Under random commands, cubes inside the space the motion swept turn green. Training obstacles are then placed only outside that space.</figcaption>
+          </figure>
+        </div>
+
+        <div class="row">
+          <figure style="--ar: 1.633">
+            <video class="clip" muted loop playsinline preload="none" poster="media/lidar_cam.jpg" width="784" height="480"
+                   src="media/lidar_cam.mp4" aria-label="View from a camera on the robot as it walks toward block towers"></video>
+            <figcaption>Camera on the robot</figcaption>
+          </figure>
+          <figure style="--ar: 1.756">
+            <video class="clip" muted loop playsinline preload="none" poster="media/lidar_pc.jpg" width="836" height="476"
+                   src="media/lidar_pc.mp4" aria-label="The matching LiDAR point cloud"></video>
+            <figcaption>Matching LiDAR point cloud. A PointNet++ and GRU encoder turns the point clouds over time into one embedding.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="sim" aria-labelledby="sim-h">
+        <h2 id="sim-h">Simulation results</h2>
+        <div class="prose">
+          <p>
+            End-to-end diffusion drives the robot from the diffusion outputs directly, without the RL tracker, and fails
+            to keep balance in most locomotion tasks. Steering adds 12 to 18 points of success over SWAP without steering.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Success rate over five tasks, mean and std over 3 seeds</caption>
+            <thead>
+              <tr><th scope="col">Task</th><th scope="col">End-to-end diffusion</th><th scope="col">SWAP, no steering</th><th scope="col" class="ours">SWAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Walk sideways</th><td>8.2%<span class="sd">±2.1</span></td><td>72.5%<span class="sd">±3.8</span></td><td class="ours">88.4%<span class="sd">±2.4</span></td></tr>
+              <tr><th scope="row">Ducking</th><td>5.6%<span class="sd">±1.8</span></td><td>68.3%<span class="sd">±4.2</span></td><td class="ours">85.7%<span class="sd">±2.9</span></td></tr>
+              <tr><th scope="row">Lift hand to pass</th><td>15.4%<span class="sd">±4.6</span></td><td>74.1%<span class="sd">±3.5</span></td><td class="ours">91.2%<span class="sd">±2.1</span></td></tr>
+              <tr><th scope="row">Fast moving obstacle</th><td>6.3%<span class="sd">±1.9</span></td><td>65.8%<span class="sd">±4.6</span></td><td class="ours">82.6%<span class="sd">±3.2</span></td></tr>
+              <tr><th scope="row">Slow moving obstacle</th><td>51.5%<span class="sd">±4.3</span></td><td>81.2%<span class="sd">±3.1</span></td><td class="ours">93.4%<span class="sd">±1.8</span></td></tr>
+              <tr class="total"><th scope="row">Average success</th><td>17.4%<span class="sd">±2.9</span></td><td>72.4%<span class="sd">±3.8</span></td><td class="ours">88.3%<span class="sd">±2.5</span></td></tr>
+              <tr><th scope="row">Average collision rate, static tasks</th><td>9.4%<span class="sd">±3.7</span></td><td>13.2%<span class="sd">±3.1</span></td><td class="ours">2.0%<span class="sd">±0.5</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="citation" aria-labelledby="cite-h">
+        <h2 id="cite-h">Citation</h2>
+        <div class="cite">
+<pre id="bibtex">@inproceedings{yi2026swap,
+  title         = {{SWAP}: Test-Time Steerable Humanoid Whole-Body Collision Avoidance},
+  author        = {Yi, Zeji and He, Guanqi and Guo, Xiaofeng and Qu, Guannan and
+                   Abbeel, Pieter and Duan, Yan and Liu, Karen and Shi, Guanya},
+  booktitle     = {IEEE-RAS International Conference on Humanoid Robots (Humanoids)},
+  year          = {2026},
+  eprint        = {2610.25711},
+  archivePrefix = {arXiv}
+}</pre>
+          <button class="btn" type="button" data-copy="bibtex">Copy BibTeX</button>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="caption">Carnegie Mellon University and Amazon FAR. Click any looping clip to pause it.</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clips = [...document.querySelectorAll("video.clip")];
+      const stage = document.querySelector(".steer-stage");
+      const groupOf = (v) => {
+        const g = v.closest("[data-group]");
+        return g ? [...g.querySelectorAll("video")] : [v];
+      };
+
+      if (reduce) {
+        // No autoplay. Each clip gets its own controls; in the steering stage only the visible one does.
+        clips.forEach((v) => { v.controls = !stage.contains(v) || v.classList.contains("is-on"); });
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(({ target: v, isIntersecting }) => {
+            if (isIntersecting && !v.dataset.held) v.play().catch(() => {});
+            else v.pause();
+          });
+        }, { threshold: 0.2 });
+
+        clips.forEach((v) => {
+          io.observe(v);
+          v.addEventListener("click", () => {
+            const group = groupOf(v);
+            const hold = !v.paused;
+            group.forEach((g) => {
+              g.dataset.held = hold ? "1" : "";
+              if (hold) g.pause();
+              else g.play().catch(() => {});
+            });
+          });
+        });
+      }
+
+      const notes = {
+        hold: "Steered to hold both arms. The robot sidesteps to get past.",
+        nominal: "No steering. The robot runs the policy's own proposals.",
+        left: "Steered to turn left. The robot changes its upper body and posture as it passes.",
+      };
+      const note = document.querySelector("[data-note]");
+      document.querySelectorAll('input[name="mode"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          stage.querySelectorAll("video").forEach((v) => {
+            const on = v.dataset.mode === input.value;
+            v.classList.toggle("is-on", on);
+            if (reduce) {
+              v.controls = on;
+              if (!on) v.pause();
+            }
+          });
+          note.textContent = notes[input.value];
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = document.getElementById(btn.dataset.copy);
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            btn.textContent = "Copied";
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            btn.textContent = "Selected. Press Ctrl+C or Cmd+C to copy";
+          }
+          setTimeout(() => { btn.textContent = "Copy BibTeX"; }, 2500);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
